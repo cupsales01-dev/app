@@ -9843,7 +9843,7 @@ function hoh89Html() { if (HO.u !== (D.me.uid || '')) HO = { per: 'week', from: 
   return h + L.map(function (x) { var on = HO.op === x.id, k = x.st === 'Confirmed' ? 'g' : /^Sent/.test(x.st) ? 'a' : 'r';
     return '<div class="varow k' + k + '" data-act="ho89t" data-i="' + esc(x.id) + '"><div class="r1"><span>' + esc(dayLbl(x.day)) + ' · ' + esc(x.from) + ' → ' + esc(x.to) + '</span><b>' + ghs(x.amt) + '</b></div>' +
       '<div class="r2"><span>' + (x.st === 'Confirmed' ? 'confirmed ✓' : esc(String(x.st).toLowerCase())) + ' · ' + esc(x.src) + '</span></div>' +
-      (on ? '<div class="vad">' + (x.ln.length ? x.ln.map(function (l) { return '<div><span>' + esc(l.v) + (l.day ? ' · ' + esc(dayLbl(l.day)) : '') + (l.ln ? ' · ' + esc(l.ln) : '') + ' · ' + esc(l.src) + '</span><b>' + ghs(l.amt) + '</b></div>'; }).join('') : '<p>No order details for this one.</p>') + '</div>' : '') + '</div>'; }).join(''); }
+      (on ? '<div class="vad">' + (x.ln.length ? x.ln.map(function (l) { return '<div><span>' + esc(l.v) + (l.day ? ' · ' + esc(dayLbl(l.day)) : '') + (l.ln ? ' · ' + esc(l.ln) : '') + ' · ' + esc(l.src) + '</span><b>' + ghs(l.amt) + '</b></div>'; }).join('') : '<p>No order details for this one.</p>') + (mgr && x.ph ? '<p class="small muted">Phone: ' + esc(x.ph) + '</p>' : '') + (mgr && x.un && x.st === 'Confirmed' ? '<button class="ghost2" data-act="un58" data-i="' + esc(x.id) + '">↺ I did not receive this</button>' : '') + '</div>' : '') + '</div>'; }).join(''); } /* v2.9.58 */
 hoh89Html = y89(hoh89Html);
 ACT.ho89per = function (b) { var v = b.dataset.v; if (v !== 'cal') { HO.per = v; render(); return; } cal74Open(HO.from, HO.to, function (a, z) { HO.from = a; HO.to = z || a; HO.per = 'cal'; render(); }); };
 ACT.ho89who = function (b) { HO.who = HO.who === b.dataset.v ? '' : b.dataset.v; render(); };
@@ -10357,6 +10357,22 @@ mvRow = (function (f) { return function (v) { var h = f.apply(this, arguments), 
 // v2.9.56: agent chips New this month / New this month and bought
 (function () { var i = -1; SVX.forEach(function (f, j) { if (f[0] === 'nb') i = j; }); SVX.splice(i < 0 ? SVX.length : i + 1, 0, ['nw56', 'New this month'], ['nwb56', 'New this month and bought']); })();
 svVok = (function (f) { return function (v, k) { if (k === 'nw56') return !!v.nw56; if (k === 'nwb56') return v.nw56 === 2; return f.apply(this, arguments); }; })(svVok);
+// ---- v2.9.58: every save says which phone and which screen
+function dv58Id() { var k = 'cs_dv58', v = ''; try { v = localStorage.getItem(k) || ''; if (!v) { v = (Date.now().toString(36).slice(-3) + Math.random().toString(36).slice(2, 7)).toUpperCase(); localStorage.setItem(k, v); } } catch (e) { v = v || 'NOSTORE'; } return v; }
+function dv58Model() { var u = navigator.userAgent || '', m = '', a;
+  if ((a = u.match(/(iPhone|iPad)[^)]*OS (\d+)_(\d+)/))) m = a[1] + ' iOS ' + a[2] + '.' + a[3];
+  else if ((a = u.match(/Android ([\d.]+);\s*([^;)]+)/))) m = 'Android ' + a[1] + (a[2] && a[2] !== 'K' ? ' ' + a[2].replace(/\s*Build.*$/, '') : '');
+  else if (/Android/.test(u)) m = 'Android'; else if (/Windows/.test(u)) m = 'Windows'; else if (/Mac OS X/.test(u)) m = 'Mac'; else m = u.slice(0, 30);
+  var st = false; try { st = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || !!navigator.standalone; } catch (e) { }
+  try { m += ' ' + screen.width + 'x' + screen.height; } catch (e) { } return m + (st ? ' app' : ' browser'); }
+function dv58Scr() { try { var s = (SCREEN || '-') + '/' + (TAB || '-'); if (SHEETK) s += '/' + SHEETK; if (typeof VA !== 'undefined' && VA.vid) s += ' · Her account ' + VA.vid; return s.slice(0, 90); } catch (e) { return ''; } }
+bgSave = (function (f) { return function (op, data, sid) { var r = f.apply(this, arguments); try { var s = dv58Scr(), q = queue(), ch = 0; q.forEach(function (x) { if (x.sid === sid && !x.s58) { x.s58 = s; ch = 1; } }); if (ch) setQ(q); } catch (e) { } return r; }; })(bgSave);
+rpc = (function (f) { return function (req, ok, fail) { try { if (req && req.sid && req.op !== 'ping') { var x = queue().filter(function (y) { return y.sid === req.sid; })[0]; req.dv58 = { i: dv58Id(), m: dv58Model(), s: (x && x.s58) || dv58Scr() }; } } catch (e) { } return f.call(this, req, ok, fail); }; })(rpc);
+ACT.un58 = function (b) { var id = b.dataset.i, x = null; Object.keys(HO.C || {}).forEach(function (k) { var c = HO.C[k]; ((c && c.d && c.d.list) || []).forEach(function (y) { if (y.id === id) x = x || y; }); }); if (!x) return;
+  ask('You did not get ' + ghs(x.amt) + ' from ' + x.from + '?' + String.fromCharCode(10) + 'It goes back to ' + x.from + '.', function () {
+    bgSave('un58', { hid: id }, 'un58-' + id, 'Saved', null, true);
+    Object.keys(HO.C || {}).forEach(function (k) { var c = HO.C[k]; ((c && c.d && c.d.list) || []).forEach(function (y) { if (y.id === id) { y.st = 'Cancelled'; y.un = 0; } }); });
+    render(); toast('Saved'); }, 'YES, NOT RECEIVED'); };
 if (RK) rcpBoot(); else if (!pr82Boot() && !n27Gate()) load(goHash); // v2.7.0: the PIN once a day
 // ---------------------------------------------------------------- v2.8.46: the agent ticks the orders a payment pays
 var PK46 = null, PK46P = null;
@@ -11887,7 +11903,7 @@ SHEETS.db40 = function () { var L = DB40.d || [], h = shHead('cash', 'amber', 'R
 ACT.db40n = function (b) { var k = b.dataset.k; bgSave('dbl40ok', { k: k }, 'db40-' + k, 'Saved', null, true); DB40.d = (DB40.d || []).filter(function (p) { return p.k !== k; }); drawSheet(); };
 
 /* v2.9.39: money screens follow every save – rows confirmed leave Not confirmed at once, kept Her account copies are dropped, Pay re-reads after the save */
-var MON39 = { sf95: 1, receive: 1, fcount: 1, mpaygo32: 1, mbyogo92: 1, mpayfix: 1, payment: 1, clr91: 1, fh918: 1, fkremit: 1, msplit89: 1, bkundo42: 1, bkfix92: 1, mfixdel: 1, msrc32: 1, mdisc89: 1 };
+var MON39 = { un58: 1, sf95: 1, receive: 1, fcount: 1, mpaygo32: 1, mbyogo92: 1, mpayfix: 1, payment: 1, clr91: 1, fh918: 1, fkremit: 1, msplit89: 1, bkundo42: 1, bkfix92: 1, mfixdel: 1, msrc32: 1, mdisc89: 1 };
 function sv39Rids(op, d) { var R = []; if (!d) return R; if (d.rid) R.push(String(d.rid)); (d.rids || []).forEach(function (x) { R.push(String(x)); }); (d.items || []).forEach(function (i) { if (i && i.id) R.push(String(i.id)); }); return R; }
 function sv39Vids(d) { var V = []; if (!d) return V; if (d.vid) V.push(String(d.vid)); (d.items || []).forEach(function (i) { if (i && i.vid) V.push(String(i.vid)); }); if (typeof VA !== 'undefined' && VA.vid && SHEETK === 'vacct') V.push(VA.vid); return V; }
 function sv39Drop(V) { try { var A = va24All(), all = !V.length; Object.keys(VA18.c || {}).forEach(function (k) { if (all || V.indexOf(k) >= 0) delete VA18.c[k]; });
