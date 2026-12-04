@@ -3342,7 +3342,7 @@ HALFK.ord = 1; HALFK.otell = 1; HALFK.ond = 1; HALFK.oent = 1; HALFK.ochg = 1; H
 SHEETS.ord = function () { var o = oById(OSEL); if (!o) return ''; var st = oStage(o), c = o.outcome || {};
   var h = '<div class="t2sh"><b>' + (OMORE ? '<a data-act="oless">‹ Back</a> · ' : '') + esc(o.vendor) + '</b><a data-act="closeO">Close</a></div>' + (o.school ? '<div class="small muted" style="margin:-4px 0 6px">' + esc(o.school) + ' · ' + oCtnAll(o) + ' cartons · ' + ghs(oValAll(o)) + '</div>' : '');
   if (!OMORE) {
-    h += oBox(o) + '<div class="o2l"><span>' + esc(oLinesTxt(oLinesAll(o))) + '</span><b>' + ghs(oValAll(o)) + '</b></div><div class="o2l"><span>She pays</span><b>' + esc(oPayWord(o)) + '</b></div>';
+    h += oBox(o) + o59Top(o) + o59LinesRow(o) + '<div class="o2l"><span>She pays</span><b>' + esc(oPayWord(o)) + '</b></div>';
     if (o.chg && oOpen(o)) h += o27ChgBox(o); h += o27AnsHtml(o); /* v2.7.0 */
     var B = [], phone = (vend(o.vid) || {}).phone || '';
     if (o.status === 'Submitted') { B.push('<button class="ghost2" data-act="ochgo" data-o="' + esc(o.oid) + '">✎ Change</button>'); B.push('<button class="ghost2 o2red" data-act="ocan" data-o="' + esc(o.oid) + '">Cancel</button>'); }
@@ -3600,8 +3600,8 @@ function pgNew2() {
   h += '<div class="n2st' + (x.lines.length ? ' ok' : '') + '"><i>' + (x.lines.length ? '✓' : '3') + '</i>What does she want?</div>';
   if (!x.lines.length && v.lastO && v.lastO.lines.length) h += '<button class="n2same" data-act="nsame">↻ Same as last time · ' + esc(nLinesTxt(v.lastO.lines)) + '</button>';
   x.lines.forEach(function (l, i) { var s = sku(l.sku), r = routeOf(l.sku);
-    if (i !== x.open) h += '<div class="n2lf" data-act="nlopen" data-i="' + i + '" data-nswipe="' + i + '"><span><b>' + l.qty + ' × ' + esc(skn(l.sku)) + '</b> · ' + ghs(l.qty * s.price) + '</span><span>▾</span></div>';
-    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + ' · slide left to remove</div>' + (r && r !== 'NONE' ? '<div class="small t-amber">From ' + esc(srcNm(r)) + '</div>' : '') + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
+    if (i !== x.open) h += '<div class="n2lf" data-act="nlopen" data-i="' + i + '" data-nswipe="' + i + '"><span><b>' + l.qty + ' × ' + esc(skn(l.sku)) + '</b> · ' + ghs(l.qty * s.price) + n59Fold(l) + '</span><span>▾</span></div>';
+    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + ' · slide left to remove</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
   h += '<button class="t2add' + (x.lines.length ? ' red' : '') + '" data-act="naddp">' + (x.lines.length ? '+ Add another product' : '+ Tap to add a product') + '</button>';
   // she pays
   var val = nVal(x), first = nNewV(v);
@@ -3719,7 +3719,7 @@ SHEETS.nchk = function () { var x = nDr(), v = vend(x.vid); if (!v || nMissing(x
   return '<div class="t2sh"><b>Send this order?</b><a data-act="closeO">Change</a></div><div class="n2chk">' + esc(nHasL(x) ? nSentence(x, v) : 'Help items for ' + v.name + '.') + '</div>' + (nHelpN(x) ? '<div class="n2pos">Help items: ' + esc(nHelpTxt(nHelpL(x))) + '. The manager approves first.</div>' : '') +
     (so.length ? '<div class="small t-red">⚠ ' + esc(so.map(function (l) { return skn(l.sku); }).join(', ')) + ' is out of stock – Frank cannot send it.</div>' : '') +
     (x.urg ? '<div class="n2pos">Urgent: ' + nth((((D.myOrders || []).filter(function (o) { return o.fof != null; })[0] || {}).fofu || 0) + 1) + ' in Frank\'s list</div>' : fof != null ? '<div class="n2pos">' + nth(fof + 1) + ' in Frank\'s list</div>' : '') +
-    '<button class="main big gr" data-act="nsend" style="margin-top:8px">' + (nHasL(x) && (!nNewV(v) || n90Mgr()) ? 'Send to Frank' : 'Send to the manager') + '</button>'; };
+    '<button class="main big gr" data-act="nsend" style="margin-top:8px">' + (nHasL(x) && (!nNewV(v) || n90Mgr()) && !(n59Any(x) && !n90Mgr()) ? 'Send to Frank' : 'Send to the manager') + '</button>'; };
 ACT.nsend = function () { var x = nDr(), v = vend(x.vid); if (!v || nMissing(x, v) || viewBlock('orders')) return;
   var tw = nTw(x, v), lm = nLm(x, v); if (tw !== (v.town || '') || lm !== (v.lm || '')) { bgSave('vtown', { vid: v.id, town: tw, lm: lm }, 'vt-' + x.sid, 'place for ' + v.name, null, true); v.town = tw; v.lm = lm; } // v2.8.13
   n90CodeSave(x, v);
@@ -3727,7 +3727,7 @@ ACT.nsend = function () { var x = nDr(), v = vend(x.vid); if (!v || nMissing(x, 
   if (!x.lines.some(function (l) { return l.qty > 0; })) { SHEETK = ''; $('over').innerHTML = ''; ls(nKey(), null); NUNDO = null; nSentAdd({ vid: v.id, sid: x.sid, name: v.name, ctn: 0, val: 0, day: '', urg: 0, help: nHelpN(x) }); NJUST = true; NQ = ''; NF = ''; render(); window.scrollTo(0, 0); return; }
   var val = nVal(x), pd = x.pay === 'NOW' ? (x.paid == null ? val : Math.min(x.paid, val)) : 0, pay = x.pay === 'NOW' ? (x.how === 'MOMO' ? 'PAID_MOMO' : 'PAID_ME') : x.pay;
   var rk = pay === 'PAID_ME' && pd > 0 ? rkNew() : '';
-  var data = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty }; }), pay: pay, paid: pd, promised: Number(x.promised) || 0, pf: pf32Send(x), note: String(x.note || '').trim(), dlv: x.day === 'today' ? '' : x.day, rk: rk,
+  var data = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty, src: l.src || '' }; }), pay: pay, paid: pd, promised: Number(x.promised) || 0, pf: pf32Send(x), note: String(x.note || '').trim(), dlv: x.day === 'today' ? '' : x.day, rk: rk,
     via: x.via === 'Other' ? 'Other: ' + String(x.viaNote).replace(/\s+/g, ' ').trim() : x.via, time: nTimeTxt(x, v), urg: x.urg ? nUrgTxt(x) : '', cc: x.pay === 'CREDIT' && nNewV(v) && x.cc ? 1 : 0, ccNote: x.ccNote || '' }] };
   SHEETK = ''; $('over').innerHTML = ''; ls('cs_nsent_' + x.sid, JSON.stringify(x)); ls(nKey(), null); NUNDO = null; nSentAdd({ vid: v.id, sid: x.sid, name: v.name, ctn: nCtn(x), val: val, day: x.day, urg: x.urg ? 1 : 0, help: nHelpN(x) }); NJUST = true; NQ = ''; NF = '';
   bgSave('orders', data, x.sid, 'order for ' + v.name, null, true); render(); window.scrollTo(0, 0);
@@ -3972,7 +3972,7 @@ function vzOrder(v) {
   h += '<button class="vzrow1" data-act="vzsheet" data-k="vzstock">' + (vzStockDone() ? '<span>' + ico(ICO.box) + 'Her stock: ' + esc(vzStockTxt()) + '</span><span>Change ›</span>' : '<span>' + ico(ICO.box) + 'Count her stock first</span><span>›</span>') + '</button>';
   if (x.lines.length) VZ.o.undo = null; else if (VZ.o.undo) h += '<div class="vzundo"><span>Basket emptied</span><button data-act="vzemptyu">Undo</button></div>'; // v2.7.0 (A82)
   if (!x.lines.length && v.lastO && v.lastO.lines.length) h += '<button class="n2same" data-act="nsame">↻ Same as last time · ' + esc(nLinesTxt(v.lastO.lines)) + '</button>';
-  var row = function (l, i) { var s = sku(l.sku), r = routeOf(l.sku); return '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + ' · slide left to remove</div>' + (r && r !== 'NONE' ? '<div class="small t-amber">From ' + esc(srcNm(r)) + '</div>' : '') + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; };
+  var row = function (l, i) { var s = sku(l.sku), r = routeOf(l.sku); return '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + ' · slide left to remove</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; };
   if (x.lines.length) { h += '<div class="vzl">Her order</div>' + row(x.lines[0], 0);
     var rest = x.lines.slice(1);
     if (rest.length && !VZ.o.more) h += '<div class="n2f" data-act="vzmore"><span>+' + rest.length + ' more: ' + esc(rest.map(function (l) { return l.qty + ' ' + skn(l.sku); }).join(', ')) + '</span><span>▾</span></div>';
@@ -4290,7 +4290,7 @@ function vzSaveVisit() {
   if (ordered) { var miss = nMissing(x, v); if (miss) { SHEETK = ''; $('over').innerHTML = ''; X.tab = 'o'; vzDraw(); say('Order: ' + miss); return; } }
   // the order first (the visit names it), then the visit
   if (ordered) { var val = nVal(x), pd = x.pay === 'NOW' ? (x.paid == null ? val : Math.min(x.paid, val)) : 0, pay = x.pay === 'NOW' ? (x.how === 'MOMO' ? 'PAID_MOMO' : 'PAID_ME') : x.pay, rk = pay === 'PAID_ME' && pd > 0 ? rkNew() : '';
-    var od = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty }; }), pay: pay, paid: pd, promised: Math.min(Number(x.promised) || 0, Math.max(0, vzLeft())), pf: pf32Send(x), note: tx(x.note), dlv: x.day === 'today' ? '' : x.day, rk: rk, via: 'At her spot', time: nTimeTxt(x, v), urg: x.urg ? nUrgTxt(x) : '', cc: x.pay === 'CREDIT' && nNewV(v) && x.cc ? 1 : 0, ccNote: x.ccNote || '' }] };
+    var od = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty, src: l.src || '' }; }), pay: pay, paid: pd, promised: Math.min(Number(x.promised) || 0, Math.max(0, vzLeft())), pf: pf32Send(x), note: tx(x.note), dlv: x.day === 'today' ? '' : x.day, rk: rk, via: 'At her spot', time: nTimeTxt(x, v), urg: x.urg ? nUrgTxt(x) : '', cc: x.pay === 'CREDIT' && nNewV(v) && x.cc ? 1 : 0, ccNote: x.ccNote || '' }] };
     osid = x.sid; ls('cs_nsent_' + x.sid, JSON.stringify(Object.assign({}, x, { via: 'At her spot' }))); nSentAdd({ vid: v.id, sid: x.sid, name: v.name, ctn: vzCtn(x), val: val, day: x.day, urg: x.urg ? 1 : 0 });
     bgSave('orders', od, x.sid, 'order for ' + v.name, null, true); n90CodeSave(x, v);
     if (rk) rcptOffer({ rk: rk, rids: [], vendor: v.name, phone: v.phone || '', amount: pd, by: D.me.first }); }
@@ -5199,7 +5199,7 @@ ACT.o27oldo = function (b) { if (Date.now() - (TDRAGGED || 0) < 400) return; var
 HALFK.o27old = 1;
 SHEETS.o27old = function () { var o = O27OLD; if (!o) return ''; var c = o.outcome || {};
   var h = '<div class="t2sh"><b>' + esc(o.vendor) + '</b><a data-act="closeO">Close</a></div><div class="small muted" style="margin:-4px 0 6px">' + esc(dayLbl(o.date)) + (o.school ? ' · ' + esc(o.school) : '') + '</div>' + oBox(o);
-  h += '<div class="o2l"><span>' + esc(oLinesTxt(o.lines)) + '</span><b>' + ghs(o.status === 'Delivered' && c.value ? c.value : oValue(o)) + '</b></div><div class="o2l"><span>She pays</span><b>' + esc(o.pay === 'Credit' ? 'Credit' : 'On delivery') + '</b></div>';
+  h += o59Top(o) + o59LinesRow(o) + '<div class="o2l"><span>She pays</span><b>' + esc(o.pay === 'Credit' ? 'Credit' : 'On delivery') + '</b></div>';
   if (o.status === 'Delivered') h += '<div class="o2l"><span>Paid</span><b>' + ghs(c.paid || 0) + '</b></div><div class="o2l"><span>Still owes</span><b class="' + (c.owing > 0.004 ? 't-red' : 't-green') + '">' + (c.owing > 0.004 ? ghs(c.owing) : 'nothing') + '</b></div>';
   if (o.via) h += '<div class="o2l"><span>How she ordered</span><b>' + esc(o.via) + '</b></div>';
   return h + o27MoreExtra(o) + '<div class="small muted" style="margin-top:8px">Order ' + esc(o.oid) + '</div>'; };
@@ -8024,8 +8024,8 @@ function pgNew2() {
     (x.via === 'Other' ? '<input data-inp="nvian" value="' + esc(x.viaNote) + '" placeholder="How? (a few words)">' : '');
   if (!x.lines.length && v.lastO && v.lastO.lines.length) h += '<button class="n2same" data-act="nsame">↻ Same as last time · ' + esc(nLinesTxt(v.lastO.lines)) + '</button>';
   x.lines.forEach(function (l, i) { var s = sku(l.sku), r = routeOf(l.sku);
-    if (i !== x.open) h += '<div class="n2lf" data-act="nlopen" data-i="' + i + '" data-nswipe="' + i + '"><span><b>' + l.qty + ' × ' + esc(skn(l.sku)) + '</b> · ' + ghs(l.qty * s.price) + '</span><span>▾</span></div>';
-    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + '</div>' + (r && r !== 'NONE' ? '<div class="small t-amber">From ' + esc(srcNm(r)) + '</div>' : '') + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
+    if (i !== x.open) h += '<div class="n2lf" data-act="nlopen" data-i="' + i + '" data-nswipe="' + i + '"><span><b>' + l.qty + ' × ' + esc(skn(l.sku)) + '</b> · ' + ghs(l.qty * s.price) + n59Fold(l) + '</span><span>▾</span></div>';
+    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + '</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
   h += '<button class="t2add red" data-act="naddp">+ ' + (x.lines.length ? 'Add another product' : 'Add product') + '</button>' + (x.lines.length ? '<div class="small muted" style="margin:4px 2px 0">Slide a product left to remove it.</div>' : '') + '</div>';
   h += nHelpRow(x); // v2.8.13
   if (nHasL(x) || !nHelpN(x)) h += n71Pay(x, v, { nw: 1 });
@@ -8133,7 +8133,7 @@ function vzOrder(v) {
   h += '<button class="vzrow1" data-act="vzsheet" data-k="vzstock">' + (vzStockDone() ? '<span>' + ico(ICO.box) + 'Her stock: ' + esc(vzStockTxt()) + (VZ.n.sph ? ' · 📷' : '') + '</span><span>Change ›</span>' : '<span>' + ico(ICO.box) + 'Count her stock first</span><span>›</span>') + '</button>';
   if (x.lines.length) VZ.o.undo = null; else if (VZ.o.undo) h += '<div class="vzundo"><span>Basket emptied</span><button data-act="vzemptyu">Undo</button></div>';
   if (!x.lines.length && v.lastO && v.lastO.lines.length) h += '<button class="n2same" data-act="nsame">↻ Same as last time · ' + esc(nLinesTxt(v.lastO.lines)) + '</button>';
-  var row = function (l, i) { var s = sku(l.sku), r = routeOf(l.sku); return '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + '</div>' + (r && r !== 'NONE' ? '<div class="small t-amber">From ' + esc(srcNm(r)) + '</div>' : '') + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; };
+  var row = function (l, i) { var s = sku(l.sku), r = routeOf(l.sku); return '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + '</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; };
   if (x.lines.length) { h += '<div class="n71c"><div class="n71h">' + ico(ICO.cart) + 'Her order<span class="small muted" style="margin-left:auto;font-weight:500">slide left to remove</span></div>' + row(x.lines[0], 0);
     var rest = x.lines.slice(1);
     if (rest.length && !VZ.o.more) h += '<div class="n2f" data-act="vzmore"><span>+' + rest.length + ' more: ' + esc(rest.map(function (l) { return l.qty + ' ' + skn(l.sku); }).join(', ')) + '</span><span>▾</span></div>';
@@ -9371,9 +9371,10 @@ SHEETS.vacct = function () {
   var R = A.rows.filter(function (r) { if (VA.from && (r.day < VA.from || r.day > (VA.to || VA.from))) return false;
     return VA.f === 'un' ? r.k === 'o' && r.open + (r.hw || 0) > 0.004 : VA.f === 'o' ? r.k === 'o' : VA.f === 'p' ? r.k === 'p' : true; });
   h += vaCtn91(A);
-  h += '<div class="vach">' + [['all', 'All'], ['un', 'Unpaid'], ['o', 'Orders'], ['p', 'Payments']].concat(A.hi && A.hi.length ? [['hi', 'Help items']] : []).map(function (c) { return '<button class="' + (VA.f === c[0] ? 'on' : '') + '" data-act="vaf" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
+  h += '<div class="vach">' + [['all', 'All'], ['un', 'Unpaid'], ['o', 'Orders'], ['p', 'Payments']].concat(A.hi && A.hi.length ? [['hi', 'Help items']] : []).concat(A.ch59 && A.ch59.length ? [['ch', 'Changes']] : []).map(function (c) { return '<button class="' + (VA.f === c[0] ? 'on' : '') + '" data-act="vaf" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('') +
     '<button class="' + (VA.from ? 'on' : '') + '" data-act="vacal">📅 ' + (VA.from ? esc(VA.from === (VA.to || VA.from) ? dayLbl(VA.from) : dayLbl(VA.from) + ' – ' + dayLbl(VA.to)) : 'Dates') + '</button>' + (VA.from ? '<button data-act="vacalx" aria-label="All dates">✕</button>' : '') + '</div>';
   if (VA.f === 'hi') return h + hi46Html(A); /* v2.9.46 */
+  if (VA.f === 'ch') return h + ch59Html(A); /* v2.9.59 */
   if (!R.length) return h + '<p class="small muted" style="text-align:center;margin:16px 0">Nothing here.</p>';
   var PX39 = {}; A.rows.forEach(function (p) { if (p.k === 'p') PX39[p.id] = p; });
   var payOf = {}; A.rows.forEach(function (p) { if (p.k === 'p' && !p.cx && !p.bk) (p.to || []).forEach(function (t) { (payOf[t.ref] = payOf[t.ref] || []).push([p.day, t.amt, p.how, p.id, t.aid, t.sku ? (t.sku + ' · ' + t.src) : '']); }); });
@@ -10373,6 +10374,69 @@ ACT.un58 = function (b) { var id = b.dataset.i, x = null; Object.keys(HO.C || {}
     bgSave('un58', { hid: id }, 'un58-' + id, 'Saved', null, true);
     Object.keys(HO.C || {}).forEach(function (k) { var c = HO.C[k]; ((c && c.d && c.d.list) || []).forEach(function (y) { if (y.id === id) { y.st = 'Cancelled'; y.un = 0; } }); });
     render(); toast('Saved'); }, 'YES, NOT RECEIVED'); };
+// ---- v2.9.59: what was delivered counts on Done; order date + delivery date; Her account › Changes; From on New order; Add an agent
+function o59Got(x) { var c = x && x.outcome; return c && c.did && !/^Not delivered/.test(c.status || '') && Array.isArray(c.delivered) ? c.delivered : null; }
+function o59Fam(o) { return [o].concat(typeof oKids === 'function' && !o.book ? oKids(o) || [] : []); }
+function o59Del(o) { return o59Fam(o).some(function (x) { return !!o59Got(x); }); }
+function o59Lines(o) { var q = {}, ord = []; o59Fam(o).forEach(function (x) { (o59Got(x) || x.lines || []).forEach(function (l) { if (!(l.sku in q)) { q[l.sku] = 0; ord.push(l.sku); } q[l.sku] += Number(l.qty) || 0; }); });
+  return ord.map(function (s) { return { sku: s, qty: q[s] }; }).filter(function (l) { return l.qty > 0; }); }
+function o59Val(o) { return o59Fam(o).reduce(function (t, x) { var g = o59Got(x); if (!g) return t + oValue(x); return t + g.reduce(function (u, l) { var p = (x.lines || []).filter(function (y) { return y.sku === l.sku; })[0]; return u + (Number(l.qty) || 0) * (p && p.price != null ? Number(p.price) : sku(l.sku).price); }, 0); }, 0); }
+oCtnAll = function (o) { return o59Lines(o).reduce(function (t, l) { return t + (Number(l.qty) || 0); }, 0); };
+oValAll = (function (f) { return function (o) { return o59Del(o) ? o59Val(o) : f.apply(this, arguments); }; })(oValAll);
+pf92Lines = function (o) { return o ? o59Lines(o) : []; };
+function o59Top(o) { var c = o.outcome || {}, ds = o59Fam(o).map(function (x) { return o59Got(x) && x.outcome.at; }).filter(Boolean).sort();
+  var h = '<div class="o2l"><span>Order date</span><b>' + esc(dayLbl(o.date)) + '</b></div>';
+  if (ds.length) h += '<div class="o2l"><span>Delivered</span><b>' + esc(dayLbl(ds[ds.length - 1])) + '</b></div>';
+  else if (!/Cancel|Rejected/.test(o.status || '')) h += '<div class="o2l"><span>Delivery day</span><b>' + esc(o.dlv ? dayLbl(o.dlv) : 'As soon as possible') + '</b></div>';
+  return h; }
+function o59LinesRow(o) { var del = o59Del(o), L = o59Lines(o), A = o.book ? o.lines : oLinesAll(o), t = oLinesTxt(L), a = oLinesTxt(A);
+  return '<div class="o2l"><span>' + (del ? 'Delivered: ' : '') + esc(t) + '</span><b>' + ghs(del ? o59Val(o) : (o.old ? oValue(o) : oValAll(o))) + '</b></div>' + (del && a !== t ? '<div class="small muted" style="margin:-2px 2px 6px">Ordered: ' + esc(a) + '</div>' : ''); }
+o27MoreExtra = (function (f) { return function (o) { var h = f.apply(this, arguments); return o && o.ask59 ? '<div class="o2l"><span>Asked from</span><b>' + esc(o.ask59) + '</b></div>' + h : h; }; })(o27MoreExtra);
+// Her account › Changes
+var CH59 = { o: '' };
+function ch59Html(A) { var L = (A.ch59 || []).filter(function (x) { return !VA.from || (x.d >= VA.from && x.d <= (VA.to || VA.from)); });
+  if (!L.length) return '<p class="small muted" style="text-align:center;margin:16px 0">No changes in these dates.</p>';
+  return L.map(function (x) { var on = CH59.o === x.oid;
+    return '<div class="varow ka ch59" data-act="ch59t" data-o="' + esc(x.oid) + '"><div class="r1"><span>Order ' + esc(dayLbl(x.d)) + '</span><b>' + (x.del ? 'Delivered ' + esc(dayLbl(x.dd)) : 'Not delivered yet') + '</b></div>' +
+      '<div class="ch59w"><span>Ordered</span><b>' + esc(x.was) + '</b></div><div class="ch59w"><span>' + (x.del ? 'Delivered' : 'Now') + '</span><b>' + esc(x.now) + '</b></div>' +
+      (on ? '<div class="vad">' + x.st.map(function (s) { return '<div><span>' + esc(s.t) + (s.w ? ' · ' + esc(s.w) : '') + '</span><b>' + esc(s.x) + '</b></div>'; }).join('') + '<div><span>Order</span><b>' + esc(x.oid) + '</b></div></div>' : '') + '</div>'; }).join(''); }
+ACT.ch59t = function (b) { CH59.o = CH59.o === b.dataset.o ? '' : b.dataset.o; drawSheet(); };
+// New order: From (the usual place is chosen; another place goes to the manager first)
+function n59Def(s) { var r = routeOf(s); return r && r !== 'NONE' ? r : 'SRC-OMINI'; }
+function n59Off(l) { return !!(l && l.src) && l.src !== n59Def(l.sku); }
+function n59Any(x) { return !!(x && x.lines || []).filter(function (l) { return l.qty > 0 && n59Off(l); }).length; }
+function n59Nm(id) { return id === 'SRC-OMINI' ? 'Omni' : String(srcNm(id)).replace(/ purchase$/i, '').replace(/^Omni Haven$/, 'Omni'); }
+function n59Ids() { var S = (D.sources || []).map(function (s) { return s.id; }).filter(function (id) { return /^SRC-/.test(id); }); return S.length ? S : ['SRC-OMINI', 'SRC-CLEMENT', 'SRC-BERNICE', 'SRC-MARKET']; }
+function n59From(l, i) { if (!l) return ''; var cur = l.src || n59Def(l.sku), def = n59Def(l.sku);
+  return '<div class="n59f"><span>From</span>' + n59Ids().map(function (id) { return '<button class="' + (cur === id ? 'on' : '') + '" data-act="n59s" data-i="' + i + '" data-v="' + esc(id) + '">' + esc(n59Nm(id)) + '</button>'; }).join('') + '</div>' +
+    (n59Off(l) ? '<div class="small t-amber">Not the usual place – the manager approves first.</div>' : def !== 'SRC-OMINI' ? '<div class="small muted">Out at Omni – comes from ' + esc(n59Nm(def)) + '.</div>' : ''); }
+ACT.n59s = function (b) { nEdit(function (x) { var l = x.lines[+b.dataset.i]; if (l) l.src = b.dataset.v === n59Def(l.sku) ? '' : b.dataset.v; }); };
+function n59Fold(l) { var s = l && (l.src || n59Def(l.sku)); return s && s !== 'SRC-OMINI' ? ' · from ' + esc(n59Nm(s)) : ''; }
+nSentence = (function (f) { return function (x, v) { var s = f.apply(this, arguments); try { var O = (x.lines || []).filter(function (l) { return l.qty > 0 && (l.src || n59Def(l.sku)) !== 'SRC-OMINI'; });
+  if (O.length) s += ' ' + O.map(function (l) { return skn(l.sku) + ' from ' + n59Nm(l.src || n59Def(l.sku)); }).join(', ') + (n59Any(x) && !n90Mgr() ? ' – the manager approves first.' : '.'); } catch (e) { } return s; }; })(nSentence);
+// Frank: the agent's choice is set already (like a product the manager sent elsewhere)
+var RT59 = null;
+routeOf = (function (f) { return function (id) { if (RT59 && RT59[id]) return RT59[id] === 'SRC-OMINI' ? '' : RT59[id]; return f.apply(this, arguments); }; })(routeOf);
+outText = (function (f) { return function (id) { if (RT59 && RT59[id] && RT59[id] !== 'SRC-OMINI') return skn(id) + ' from ' + srcNm(RT59[id]) + ' (the agent asked, the manager agreed)'; return f.apply(this, arguments); }; })(outText);
+relState = (function (f) { return function (o) { RT59 = o && o.ask ? o.ask : null; try { return f.apply(this, arguments); } finally { RT59 = null; } }; })(relState);
+// the manager: Use the usual place
+SHEETS.ord = (function (f) { return function () { var h = f.apply(this, arguments); try { var o = oById(OSEL); if (!h || OMORE || !o || o.status !== 'Manager check' || !o.ask59 || !mgrMe()) return h;
+  return h.replace('<a class="o2more" data-act="omore">', '<button class="ghost2" style="width:100%;margin-top:8px" data-act="omg59" data-o="' + esc(o.oid) + '">Approve – from the usual place</button><a class="o2more" data-act="omore">'); } catch (e) { return h; } }; })(SHEETS.ord);
+ACT.omg59 = function (b) { var o = oById(b.dataset.o); if (!o || viewBlock('omgr')) return; ask('Approve ' + o.vendor + '\'s order from the usual place?' + String.fromCharCode(10) + 'Not ' + (o.ask59 || '') + '. It goes to Frank.', function () { o.status = 'Submitted'; o.mck = ''; o.ask59 = ''; o.ask = null; SHEETK = ''; $('over').innerHTML = ''; bgSave('omgr', { oid: o.oid, ok: 1, def: 1 }, 'om-' + o.oid, 'approved ' + o.vendor, null, true); render(); }, 'APPROVE'); };
+// Settings › Staff: + Add an agent
+PG27.n27set = (function (f) { return function () { var h = f.apply(this, arguments); return h.replace('<button class="ghost wide" data-act="ms90add" style="margin:-2px 0 14px">+ Add a rider</button>', '<div class="t2b2" style="margin:-2px 0 14px"><button class="ghost" data-act="ms59add">+ Add an agent</button><button class="ghost" data-act="ms90add">+ Add a rider</button></div>'); }; })(PG27.n27set);
+var MS59 = { r: '' };
+ACT.ms59add = function () { MS59 = { r: '' }; sheetOpen('ms59a'); };
+SHEETS.ms59a = function () { var RS = ms90Rid(); if (!MS59.r && RS.length) MS59.r = RS[0].id; var num = function (id, l, v) { return '<div class="ms59n"><label for="' + id + '">' + l + '</label><input id="' + id + '" inputmode="numeric" pattern="[0-9]*" value="' + v + '"></div>'; };
+  return '<div class="n27h"></div><div class="t2sh"><b>Add an agent</b><a data-act="closeO">Close</a></div><div class="ms90"><label for="ms59n">Full name</label><input id="ms59n" autocomplete="off"><label for="ms59p">Phone</label><input id="ms59p" type="tel" inputmode="tel" autocomplete="off">' +
+    (RS.length ? '<div class="sech" style="margin-top:14px">Her rider</div><div class="t2tray">' + RS.map(function (r) { return '<button class="' + (MS59.r === r.id ? 'on' : '') + '" data-act="ms59r" data-v="' + esc(r.id) + '">' + (MS59.r === r.id ? '✓ ' : '') + esc(r.name) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="sech" style="margin-top:14px">This month</div><div class="ms59g">' + num('ms59cs', 'Cartons she sees', 100) + num('ms59cr', 'Cartons real', 50) + num('ms59vs', 'New vendors she sees', 20) + num('ms59vr', 'New vendors real', 15) + '</div>' +
+    '<button class="main wide" data-act="ms59go" style="margin-top:12px">Save</button><p class="small muted" style="margin:6px 2px 0">She starts with no vendors. Then Staff PINs › her name › New link, and send it to her.</p></div>'; };
+ACT.ms59r = function (b) { MS59.r = b.dataset.v; var keep = {}; ['ms59n', 'ms59p', 'ms59cs', 'ms59cr', 'ms59vs', 'ms59vr'].forEach(function (k) { var e = $(k); if (e) keep[k] = e.value; }); drawSheet(); Object.keys(keep).forEach(function (k) { var e = $(k); if (e) e.value = keep[k]; }); };
+ACT.ms59go = function () { var v = function (k) { return (($(k) || {}).value || '').trim(); }, n = v('ms59n'); if (n.length < 2) { say('Type the name.'); return; }
+  ms90Go({ add: 1, role: 'Agent', name: n, phone: v('ms59p'), drider: MS59.r || '', t: { shown: v('ms59cs'), real: v('ms59cr'), vshown: v('ms59vs'), vendors: v('ms59vr') } }, function () { SHEETK = ''; $('over').innerHTML = ''; render(); }); };
+try { document.head.insertAdjacentHTML('beforeend', '<style>.n59f{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 2px}.n59f span{font-size:12px;color:var(--muted);margin-right:2px}.n59f button{font-size:12px;padding:4px 10px;border-radius:14px;border:1.5px solid #D5D9E0;background:#fff;color:var(--ink);min-height:28px}.n59f button.on{background:#0F7B3F;border-color:#0F7B3F;color:#fff;font-weight:700}' +
+  '.ch59w{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:3px}.ch59w span{color:var(--muted)}.ch59w b{text-align:right}.ms59g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ms59n label{font-size:12px}.ms59n input{width:100%;box-sizing:border-box}</style>'); } catch (e) { }
 if (RK) rcpBoot(); else if (!pr82Boot() && !n27Gate()) load(goHash); // v2.7.0: the PIN once a day
 // ---------------------------------------------------------------- v2.8.46: the agent ticks the orders a payment pays
 var PK46 = null, PK46P = null;
