@@ -10668,7 +10668,7 @@ var RD91F = 0;
 render = (function (f) { return function () { try { if (!RD91F && D && D.me && D.me.role === 'Rider' && SCREEN === 'route' && !D.viewOf) { RD91F = 1; if (TAB === 'route' && (D.pool || []).length) TAB = 'general'; } } catch (e) { } return f.apply(this, arguments); }; })(render);
 // 4: on delivery, not paid – he asks her agent first
 var NP91 = {};
-function np91Rec(vid, gap) { var s = (D.np91 || []).filter(function (x) { return x.vid === vid; })[0], l = NP91[vid], sm = s && Math.abs((s.gap || 0) - gap) < 0.01;
+function np91Rec(vid, gap) { var s = (D.np91 || []).filter(function (x) { return x.vid === vid; })[0], l = NP91[vid], sm = s && (Math.abs((s.gap || 0) - gap) < 0.01 || s.st === 'yes' && (s.gap || 0) >= gap - 0.004); /* v2.9.61 */
   if (l && Math.abs(l.gap - gap) < 0.01 && (l.D === D || queue().some(function (q) { return q.op === 'np91' && q.data && q.data.vid === vid; }))) return l; /* v2.9.11: a refused ask does not wait forever */ return sm ? s : null; } /* what he asked on this phone, until the next screen data says more */
 function np91Need(st, s) { if (!st || !s || ['ALL', 'PART', 'LESS'].indexOf(st.k) < 0 || st.claim && !(Number(String(st.camt || '').replace(/,/g, '')) > 0)) return null; /* MoMo still asks; a claim counts what she says she paid */
   var amt = Math.round((r27Due(s, r27Kept(s, st.q)) - (s.promised || 0)) * 100) / 100; if (!(amt > 0.004)) return null; /* v2.9.11: only the new On delivery orders – promised old debt never holds the cartons */
