@@ -3601,7 +3601,7 @@ function pgNew2() {
   if (!x.lines.length && v.lastO && v.lastO.lines.length) h += '<button class="n2same" data-act="nsame">↻ Same as last time · ' + esc(nLinesTxt(v.lastO.lines)) + '</button>';
   x.lines.forEach(function (l, i) { var s = sku(l.sku), r = routeOf(l.sku);
     if (i !== x.open) h += '<div class="n2lf" data-act="nlopen" data-i="' + i + '" data-nswipe="' + i + '"><span><b>' + l.qty + ' × ' + esc(skn(l.sku)) + '</b> · ' + ghs(l.qty * s.price) + n59Fold(l) + '</span><span>▾</span></div>';
-    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + ' · slide left to remove</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
+    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b class="n62c" data-act="nlclose">' + esc(skn(l.sku)) + '<span>▴</span></b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + ' · slide left to remove</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
   h += '<button class="t2add' + (x.lines.length ? ' red' : '') + '" data-act="naddp">' + (x.lines.length ? '+ Add another product' : '+ Tap to add a product') + '</button>';
   // she pays
   var val = nVal(x), first = nNewV(v);
@@ -3727,7 +3727,7 @@ ACT.nsend = function () { var x = nDr(), v = vend(x.vid); if (!v || nMissing(x, 
   if (!x.lines.some(function (l) { return l.qty > 0; })) { SHEETK = ''; $('over').innerHTML = ''; ls(nKey(), null); NUNDO = null; nSentAdd({ vid: v.id, sid: x.sid, name: v.name, ctn: 0, val: 0, day: '', urg: 0, help: nHelpN(x) }); NJUST = true; NQ = ''; NF = ''; render(); window.scrollTo(0, 0); return; }
   var val = nVal(x), pd = x.pay === 'NOW' ? (x.paid == null ? val : Math.min(x.paid, val)) : 0, pay = x.pay === 'NOW' ? (x.how === 'MOMO' ? 'PAID_MOMO' : 'PAID_ME') : x.pay;
   var rk = pay === 'PAID_ME' && pd > 0 ? rkNew() : '';
-  var data = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty, src: l.src || '' }; }), pay: pay, paid: pd, promised: Number(x.promised) || 0, pf: pf32Send(x), note: String(x.note || '').trim(), dlv: x.day === 'today' ? '' : x.day, rk: rk,
+  var data = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty, src: l.src || '', sn: n62N(l) }; }), pay: pay, paid: pd, promised: Number(x.promised) || 0, pf: pf32Send(x), note: String(x.note || '').trim(), dlv: x.day === 'today' ? '' : x.day, rk: rk,
     via: x.via === 'Other' ? 'Other: ' + String(x.viaNote).replace(/\s+/g, ' ').trim() : x.via, time: nTimeTxt(x, v), urg: x.urg ? nUrgTxt(x) : '', cc: x.pay === 'CREDIT' && nNewV(v) && x.cc ? 1 : 0, ccNote: x.ccNote || '' }] };
   SHEETK = ''; $('over').innerHTML = ''; ls('cs_nsent_' + x.sid, JSON.stringify(x)); ls(nKey(), null); NUNDO = null; nSentAdd({ vid: v.id, sid: x.sid, name: v.name, ctn: nCtn(x), val: val, day: x.day, urg: x.urg ? 1 : 0, help: nHelpN(x) }); NJUST = true; NQ = ''; NF = '';
   bgSave('orders', data, x.sid, 'order for ' + v.name, null, true); render(); window.scrollTo(0, 0);
@@ -4290,7 +4290,7 @@ function vzSaveVisit() {
   if (ordered) { var miss = nMissing(x, v); if (miss) { SHEETK = ''; $('over').innerHTML = ''; X.tab = 'o'; vzDraw(); say('Order: ' + miss); return; } }
   // the order first (the visit names it), then the visit
   if (ordered) { var val = nVal(x), pd = x.pay === 'NOW' ? (x.paid == null ? val : Math.min(x.paid, val)) : 0, pay = x.pay === 'NOW' ? (x.how === 'MOMO' ? 'PAID_MOMO' : 'PAID_ME') : x.pay, rk = pay === 'PAID_ME' && pd > 0 ? rkNew() : '';
-    var od = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty, src: l.src || '' }; }), pay: pay, paid: pd, promised: Math.min(Number(x.promised) || 0, Math.max(0, vzLeft())), pf: pf32Send(x), note: tx(x.note), dlv: x.day === 'today' ? '' : x.day, rk: rk, via: 'At her spot', time: nTimeTxt(x, v), urg: x.urg ? nUrgTxt(x) : '', cc: x.pay === 'CREDIT' && nNewV(v) && x.cc ? 1 : 0, ccNote: x.ccNote || '' }] };
+    var od = { vendors: [{ vid: v.id, lines: x.lines.filter(function (l) { return l.qty > 0; }).map(function (l) { return { sku: l.sku, qty: l.qty, src: l.src || '', sn: n62N(l) }; }), pay: pay, paid: pd, promised: Math.min(Number(x.promised) || 0, Math.max(0, vzLeft())), pf: pf32Send(x), note: tx(x.note), dlv: x.day === 'today' ? '' : x.day, rk: rk, via: 'At her spot', time: nTimeTxt(x, v), urg: x.urg ? nUrgTxt(x) : '', cc: x.pay === 'CREDIT' && nNewV(v) && x.cc ? 1 : 0, ccNote: x.ccNote || '' }] };
     osid = x.sid; ls('cs_nsent_' + x.sid, JSON.stringify(Object.assign({}, x, { via: 'At her spot' }))); nSentAdd({ vid: v.id, sid: x.sid, name: v.name, ctn: vzCtn(x), val: val, day: x.day, urg: x.urg ? 1 : 0 });
     bgSave('orders', od, x.sid, 'order for ' + v.name, null, true); n90CodeSave(x, v);
     if (rk) rcptOffer({ rk: rk, rids: [], vendor: v.name, phone: v.phone || '', amount: pd, by: D.me.first }); }
@@ -8025,7 +8025,7 @@ function pgNew2() {
   if (!x.lines.length && v.lastO && v.lastO.lines.length) h += '<button class="n2same" data-act="nsame">↻ Same as last time · ' + esc(nLinesTxt(v.lastO.lines)) + '</button>';
   x.lines.forEach(function (l, i) { var s = sku(l.sku), r = routeOf(l.sku);
     if (i !== x.open) h += '<div class="n2lf" data-act="nlopen" data-i="' + i + '" data-nswipe="' + i + '"><span><b>' + l.qty + ' × ' + esc(skn(l.sku)) + '</b> · ' + ghs(l.qty * s.price) + n59Fold(l) + '</span><span>▾</span></div>';
-    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b>' + esc(skn(l.sku)) + '</b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + '</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
+    else h += '<div class="n2l" data-nswipe="' + i + '"><div class="grow"><b class="n62c" data-act="nlclose">' + esc(skn(l.sku)) + '<span>▴</span></b><div class="small muted">' + ghs(l.qty * s.price) + (nUsual(v, l.sku) ? ' · usual ' + nUsual(v, l.sku) : '') + '</div>' + n59From(l, i) + '</div><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="-1">−</button><input class="o2n n87q" inputmode="numeric" pattern="[0-9]*" data-inp="nq87" data-chg="nq87" data-i="' + i + '" value="' + l.qty + '" aria-label="Cartons"><button class="o2pm" data-act="nq1" data-i="' + i + '" data-d="1">+</button></div>'; });
   h += '<button class="t2add red" data-act="naddp">+ ' + (x.lines.length ? 'Add another product' : 'Add product') + '</button>' + (x.lines.length ? '<div class="small muted" style="margin:4px 2px 0">Slide a product left to remove it.</div>' : '') + '</div>';
   h += nHelpRow(x); // v2.8.13
   if (nHasL(x) || !nHelpN(x)) h += n71Pay(x, v, { nw: 1 });
@@ -10413,7 +10413,7 @@ function n59From(l, i) { if (!l) return ''; var cur = l.src || n59Def(l.sku), de
 ACT.n59s = function (b) { nEdit(function (x) { var l = x.lines[+b.dataset.i]; if (l) l.src = b.dataset.v === n59Def(l.sku) ? '' : b.dataset.v; }); };
 function n59Fold(l) { var s = l && (l.src || n59Def(l.sku)); return s && s !== 'SRC-OMINI' ? ' · from ' + esc(n59Nm(s)) : ''; }
 nSentence = (function (f) { return function (x, v) { var s = f.apply(this, arguments); try { var O = (x.lines || []).filter(function (l) { return l.qty > 0 && (l.src || n59Def(l.sku)) !== 'SRC-OMINI'; });
-  if (O.length) s += ' ' + O.map(function (l) { return skn(l.sku) + ' from ' + n59Nm(l.src || n59Def(l.sku)); }).join(', ') + (n59Any(x) && !n90Mgr() ? ' – the manager approves first.' : '.'); } catch (e) { } return s; }; })(nSentence);
+  if (O.length) s += ' ' + O.map(function (l) { return (n62N(l) ? n62N(l) + ' ' : '') + skn(l.sku) + ' from ' + n59Nm(l.src || n59Def(l.sku)); }).join(', ') + (n59Any(x) && !n90Mgr() ? ' – the manager approves first.' : '.'); } catch (e) { } return s; }; })(nSentence);
 // Frank: the agent's choice is set already (like a product the manager sent elsewhere)
 var RT59 = null;
 routeOf = (function (f) { return function (id) { if (RT59 && RT59[id]) return RT59[id] === 'SRC-OMINI' ? '' : RT59[id]; return f.apply(this, arguments); }; })(routeOf);
@@ -10437,6 +10437,25 @@ ACT.ms59go = function () { var v = function (k) { return (($(k) || {}).value || 
   ms90Go({ add: 1, role: 'Agent', name: n, phone: v('ms59p'), drider: MS59.r || '', t: { shown: v('ms59cs'), real: v('ms59cr'), vshown: v('ms59vs'), vendors: v('ms59vr') } }, function () { SHEETK = ''; $('over').innerHTML = ''; render(); }); };
 try { document.head.insertAdjacentHTML('beforeend', '<style>.n59f{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 2px}.n59f span{font-size:12px;color:var(--muted);margin-right:2px}.n59f button{font-size:12px;padding:4px 10px;border-radius:14px;border:1.5px solid #D5D9E0;background:#fff;color:var(--ink);min-height:28px}.n59f button.on{background:#0F7B3F;border-color:#0F7B3F;color:#fff;font-weight:700}' +
   '.ch59w{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-top:3px}.ch59w span{color:var(--muted)}.ch59w b{text-align:right}.ms59g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ms59n label{font-size:12px}.ms59n input{width:100%;box-sizing:border-box}</style>'); } catch (e) { }
+// ---- v2.9.62: fold a product back; part of a product from another place
+ACT.nlclose = function () { if (Date.now() - (TDRAGGED || 0) < 400) return; nEdit(function (x) { x.open = -1; }); };
+function n62Can(l) { return !!l && n59Off(l) && n59Def(l.sku) === 'SRC-OMINI' && l.qty >= 2; }
+function n62N(l) { var n = Math.floor(Number(l && l.sn) || 0); return n62Can(l) && n > 0 && n < l.qty ? n : 0; }
+n59From = (function (f) { return function (l, i) { if (!n62Can(l)) return f.apply(this, arguments); var nm = n59Nm(l.src), n = n62N(l) || l.qty;
+  return f.apply(this, arguments).replace('<div class="small t-amber">Not the usual place – the manager approves first.</div>', '') +
+    '<div class="n62s"><span>How many from ' + esc(nm) + '?</span><button class="o2pm" data-act="n62q" data-i="' + i + '" data-d="-1">−</button><input class="o2n n62i" inputmode="numeric" pattern="[0-9]*" data-inp="n62q" data-chg="n62q" data-i="' + i + '" value="' + n + '" aria-label="Cartons from ' + esc(nm) + '"><button class="o2pm" data-act="n62q" data-i="' + i + '" data-d="1">+</button></div>' +
+    '<div class="small t-amber">' + (n < l.qty ? n + ' from ' + esc(nm) + ', ' + (l.qty - n) + ' from Omni' : 'All ' + l.qty + ' from ' + esc(nm)) + ' – the manager approves first.</div>'; }; })(n59From);
+ACT.n59s = function (b) { nEdit(function (x) { var l = x.lines[+b.dataset.i]; if (l) { l.src = b.dataset.v === n59Def(l.sku) ? '' : b.dataset.v; l.sn = 0; } }); };
+ACT.n62q = function (b) { nEdit(function (x) { var l = x.lines[+b.dataset.i]; if (!l) return; var n = (n62N(l) || l.qty) + Number(b.dataset.d); l.sn = n >= l.qty ? 0 : Math.max(1, n); }); };
+INP.n62q = function (el) { var v = el.value.replace(/\D/g, ''); if (el.value !== v) el.value = v; if (!v) return; var x = nDr(), l = x.lines[+el.dataset.i]; if (!l) return; var n = Math.max(1, Math.min(l.qty, +v)); l.sn = n >= l.qty ? 0 : n; if (String(n) !== v) el.value = n; nSave(x); };
+CHG.n62q = function () { setTimeout(function () { var a = document.activeElement; if (a && a.classList && a.classList.contains('n62i')) return; render(); }, 250); };
+n59Fold = function (l) { var s = l && (l.src || n59Def(l.sku)), n = n62N(l); return s && s !== 'SRC-OMINI' ? ' · ' + (n ? n + ' ' : '') + 'from ' + esc(n59Nm(s)) : ''; };
+// Frank: a part asked from another place is set on the card (the rest from the order's main place)
+relState = (function (f) { return function (o) { var s = f.apply(this, arguments); try { if (o && o.sp62 && s && s.lines && s.sp62 !== s.lk) { s.sp62 = s.lk; var T = [];
+  Object.keys(o.sp62).forEach(function (k) { var p = o.sp62[k], l = (o.lines || []).filter(function (x) { return x.sku === k; })[0]; if (!l || !s.lines[k] || !(p.n > 0) || p.n >= l.qty) return;
+    s.lines[k] = { main: l.qty - p.n, other: p.s }; s.open = true; T.push(p.n + ' ' + skn(k) + ' from ' + srcNm(p.s)); });
+  if (T.length) s.auto = [s.auto, T.join('; ') + ' (the agent asked, the manager agreed)'].filter(Boolean).join('; '); } } catch (e) { } return s; }; })(relState);
+try { document.head.insertAdjacentHTML('beforeend', '<style>.n62c{cursor:pointer}.n62c span{font-size:12px;color:var(--muted);margin-left:4px}.n62s{display:flex;align-items:center;gap:6px;margin:6px 0 2px}.n62s span{font-size:12px;color:var(--muted);flex:1}</style>'); } catch (e) { }
 if (RK) rcpBoot(); else if (!pr82Boot() && !n27Gate()) load(goHash); // v2.7.0: the PIN once a day
 // ---------------------------------------------------------------- v2.8.46: the agent ticks the orders a payment pays
 var PK46 = null, PK46P = null;
