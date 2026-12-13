@@ -10456,6 +10456,11 @@ relState = (function (f) { return function (o) { var s = f.apply(this, arguments
     s.lines[k] = { main: l.qty - p.n, other: p.s }; s.open = true; T.push(p.n + ' ' + skn(k) + ' from ' + srcNm(p.s)); });
   if (T.length) s.auto = [s.auto, T.join('; ') + ' (the agent asked, the manager agreed)'].filter(Boolean).join('; '); } } catch (e) { } return s; }; })(relState);
 try { document.head.insertAdjacentHTML('beforeend', '<style>.n62c{cursor:pointer}.n62c span{font-size:12px;color:var(--muted);margin-left:4px}.n62s{display:flex;align-items:center;gap:6px;margin:6px 0 2px}.n62s span{font-size:12px;color:var(--muted);flex:1}</style>'); } catch (e) { }
+// ---- v2.9.63: Who owes follows every change (Frank's records too)
+function w63Rev() { return String(REV || (D && D.rev) || ''); }
+w43Load = (function (f) { return function () { W43.rev63 = w63Rev(); return f.apply(this, arguments); }; })(w43Load);
+w43Html = (function (f) { return function () { if (W43.st === 'ok' && W43.d && W43.rev63 !== w63Rev()) w43Load(); return f.apply(this, arguments); }; })(w43Html);
+sv39Fin = (function (f) { return function (op) { try { if (MON39[op] && W43.st === 'ok') W43.rev63 = '-'; } catch (e) { } return f.apply(this, arguments); }; })(sv39Fin);
 if (RK) rcpBoot(); else if (!pr82Boot() && !n27Gate()) load(goHash); // v2.7.0: the PIN once a day
 // ---------------------------------------------------------------- v2.8.46: the agent ticks the orders a payment pays
 var PK46 = null, PK46P = null;
