@@ -10461,6 +10461,8 @@ function w63Rev() { return String(REV || (D && D.rev) || ''); }
 w43Load = (function (f) { return function () { W43.rev63 = w63Rev(); return f.apply(this, arguments); }; })(w43Load);
 w43Html = (function (f) { return function () { if (W43.st === 'ok' && W43.d && W43.rev63 !== w63Rev()) w43Load(); return f.apply(this, arguments); }; })(w43Html);
 sv39Fin = (function (f) { return function (op) { try { if (MON39[op] && W43.st === 'ok') W43.rev63 = '-'; } catch (e) { } return f.apply(this, arguments); }; })(sv39Fin);
+// ---- v2.9.64: an order from two places is two rows in Who owes – count it once
+function w64N(o) { var k = {}; (o || []).forEach(function (r) { k[r.ref] = 1; }); return Object.keys(k).length; }
 if (RK) rcpBoot(); else if (!pr82Boot() && !n27Gate()) load(goHash); // v2.7.0: the PIN once a day
 // ---------------------------------------------------------------- v2.8.46: the agent ticks the orders a payment pays
 var PK46 = null, PK46P = null;
@@ -12097,7 +12099,7 @@ function w43List() { var L = w43Rows(), V = {}, ord = [], vo = 0, hw = 0;
   var h = '<div class="by3"><div><span>Vendors owe</span><b>' + ghs(Math.round(vo)) + '</b></div><div><span>Paid, not with you</span><b style="color:#b45309">' + ghs(Math.round(hw)) + '</b></div><div><span>Vendors</span><b>' + ord.length + '</b></div></div>';
   if (!ord.length) return h + emptyHtml(W43.q || W43.s || W43.ag || W43.w ? 'Nobody owes with this filter.' : 'Nobody owes ✓');
   return h + ord.map(function (x) { var op = W43.o === x.vid, hk = Object.keys(x.hn);
-    var h2 = '<div class="fkr" style="border-left-color:' + (x.op > 0.004 ? '#d97706' : '#2563eb') + '" data-act="w43v" data-v="' + esc(x.vid) + '"><div class="grow"><b>' + esc(x.v) + '</b><div class="fks">' + esc([x.ag, x.o.length + ' order' + (x.o.length === 1 ? '' : 's'), x.d ? 'oldest ' + dayLbl(x.d) : ''].filter(Boolean).join(' · ')) + '</div>' +
+    var h2 = '<div class="fkr" style="border-left-color:' + (x.op > 0.004 ? '#d97706' : '#2563eb') + '" data-act="w43v" data-v="' + esc(x.vid) + '"><div class="grow"><b>' + esc(x.v) + '</b><div class="fks">' + esc([x.ag, w64N(x.o) + ' order' + (w64N(x.o) === 1 ? '' : 's'), x.d ? 'oldest ' + dayLbl(x.d) : ''].filter(Boolean).join(' · ')) + '</div>' +
       (hk.length ? '<div class="fks" style="color:' + (x.dd > 2 ? '#dc2626' : '#b45309') + ';font-weight:600">' + esc('Paid ' + ghs(Math.round(x.h)) + ' – ' + hk.join(', ') + (x.dd > 2 ? ' · ' + x.dd + ' days' : '')) + '</div>' : '') + '</div><b class="fkam">' + ghs(Math.round(x.t)) + '</b></div>';
     if (!op) return h2;
     return h2 + '<div style="margin:0 0 8px 12px">' + x.o.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).map(function (r) { return '<div style="padding:4px 0;border-bottom:1px solid var(--line)"><div class="row small"><span class="grow">' + esc(r.d ? dayLbl(r.d) : 'Order') + ' · ' + esc(w43N(r.s)) + (/^LEG/.test(r.ref) ? ' · book' : '') + '</span>' + (r.open > 0.004 ? '<b>owes ' + ghs(Math.round(r.open)) + '</b>' : '<span class="muted">paid</span>') + '<span class="muted">&nbsp;of ' + ghs(Math.round(r.val)) + '</span></div>' +
